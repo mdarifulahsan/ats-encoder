@@ -1,0 +1,10 @@
+{
+  "version": "9.1",
+  "build": "gyan.dev release essentials",
+  "license": "GPL-3.0-or-later",
+  "download": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+  "zipSha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+  "ffmpegSha256": "ed8f66cb877087a96f5bbb40a2944f0e764f2ad8870d5cb647360d912e62bc07",
+  "ffprobeSha256": "df0199f606faa88e9ad192732a7c3987acfb647663534c297772e17730611a08",
+  "source": "https://github.com/FFmpeg/FFmpeg/releases/tag/n9.1"
+}

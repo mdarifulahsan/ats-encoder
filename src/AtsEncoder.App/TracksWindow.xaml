@@ -1,0 +1,70 @@
+<Window x:Class="AtsEncoder.App.TracksWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AtsEncoder.App"
+        Title="Tracks" Width="560" SizeToContent="Height" MaxHeight="720" ResizeMode="NoResize"
+        Style="{StaticResource BaseWindow}" Icon="Assets/AppIcon.ico" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Tracks in the copy" Style="{StaticResource Heading}" />
+            <TextBlock Text="{Binding FileName}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" Margin="0,-4,0,12" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <TextBlock Text="Audio" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <ItemsControl ItemsSource="{Binding Audio}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,0,0,8">
+                                <RadioButton DockPanel.Dock="Right" GroupName="playsFirst" Content="Plays first" IsChecked="{Binding PlaysFirst}"
+                                             IsEnabled="{Binding Kept}" Margin="12,0,0,0"
+                                             ToolTip="The copy starts with this track. Players can switch to the others." />
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding Kept}" Margin="0" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="This file has no audio." Style="{StaticResource MutedText}" Visibility="{Binding NoAudioInFile, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="The copy will have no sound." Foreground="{StaticResource Warn}" FontWeight="SemiBold" Margin="0,0,0,8"
+                           Visibility="{Binding NoSound, Converter={StaticResource BoolToVis}}" />
+
+                <TextBlock Text="Subtitles" FontWeight="SemiBold" Margin="0,8,0,6" Visibility="{Binding HasSubtitles, Converter={StaticResource BoolToVis}}" />
+                <ItemsControl ItemsSource="{Binding Subtitles}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,8">
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding Kept}" IsEnabled="{Binding CanKeep}" Margin="0"
+                                          ToolTipService.ShowOnDisabled="True" ToolTip="{Binding Note}" />
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" Margin="22,0,0,0"
+                                           Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Text subtitles become MP4 text subtitles; ASS styling is lost." Style="{StaticResource MutedText}"
+                           Visibility="{Binding HasTextSubtitles, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock Text="{Binding EstimateText}" TextWrapping="Wrap" />
+            <CheckBox Content="{Binding MatchingLabel}" IsChecked="{Binding ApplyToMatching}" Margin="0,10,0,0"
+                      Visibility="{Binding HasMatching, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="False">
+            <Button local:Icon.Glyph="&#xE777;" Content="Use _Settings" Click="OnUseSettings"
+                    ToolTip="Forget this file's own choice and follow the Audio and subtitles settings" />
+            <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" MinWidth="96" />
+            <Button DockPanel.Dock="Right" Content="OK" Style="{StaticResource Primary}" IsDefault="True" Click="OnOk" MinWidth="96" Margin="0,0,8,0" />
+        </DockPanel>
+    </Grid>
+</Window>

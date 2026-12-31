@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The MSIX package's manifest. tools\build-msix.ps1 fills in the {{...}} values. For a Microsoft Store submission
+     the identity name, publisher and publisher display name must be the ones Partner Center shows under
+     Product identity; the defaults are for testing on this computer only. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap2="http://schemas.microsoft.com/appx/manifest/uap/windows10/2"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap2 uap3 rescap">
+
+  <Identity Name="{{IdentityName}}" Publisher="{{Publisher}}" Version="{{Version}}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>{{DisplayName}}</DisplayName>
+    <PublisherDisplayName>{{PublisherDisplayName}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Capabilities>
+    <!-- An ordinary desktop app: it runs ffmpeg and reads and writes the user's videos where they are. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="ATSEncoder" Executable="ATSEncoder.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="{{DisplayName}}" Description="Makes videos smaller without visible loss of quality."
+        BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- The right-click menu. A packaged app can't write the registry menu ShellMenu.cs writes, so these fixed
+             entries stand in for it: video files only, no folders, no submenu. Titles follow ShellMenu.Items. -->
+        <uap3:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="video">
+            <uap:DisplayName>Video</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.mp4</uap:FileType>
+              <uap:FileType>.mov</uap:FileType>
+              <uap:FileType>.m4v</uap:FileType>
+              <uap:FileType>.mkv</uap:FileType>
+            </uap:SupportedFileTypes>
+            <uap2:SupportedVerbs>
+              <uap3:Verb Id="atsmax" Parameters="--quality max --start --path &quot;%1&quot;" MultiSelectModel="Document">ATS Encoder: Maximum quality</uap3:Verb>
+              <uap3:Verb Id="atshigh" Parameters="--quality high --start --path &quot;%1&quot;" MultiSelectModel="Document">ATS Encoder: High quality</uap3:Verb>
+              <uap3:Verb Id="atsbalanced" Parameters="--quality balanced --start --path &quot;%1&quot;" MultiSelectModel="Document">ATS Encoder: Balanced quality</uap3:Verb>
+              <uap3:Verb Id="atssmallest" Parameters="--quality smallest --start --path &quot;%1&quot;" MultiSelectModel="Document">ATS Encoder: Smallest file</uap3:Verb>
+              <uap3:Verb Id="atsopen" Parameters="--path &quot;%1&quot;" MultiSelectModel="Document">Open in ATS Encoder</uap3:Verb>
+            </uap2:SupportedVerbs>
+          </uap3:FileTypeAssociation>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

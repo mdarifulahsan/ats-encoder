@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AtsEncoder.Tests" />
+    <EmbeddedResource Include="..\release-notes.json" LogicalName="release-notes.json" />
+    <EmbeddedResource Include="..\..\tools\ffmpeg.json" LogicalName="ffmpeg.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- build-info.json: version, commit, build time, release date. -->
+  <Target Name="WriteBuildInfo" BeforeTargets="BeforeBuild">
+    <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="AtsCommit" />
+    </Exec>
+    <PropertyGroup>
+      <AtsCommit Condition="'$(AtsCommit)' == '' or $(AtsCommit.Contains(' '))">unknown</AtsCommit>
+      <AtsBuilt>$([System.DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"))</AtsBuilt>
+      <AtsBuildInfoPath>$(IntermediateOutputPath)build-info.json</AtsBuildInfoPath>
+      <SourceRevisionId>$(AtsCommit)</SourceRevisionId>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(AtsBuildInfoPath)" Overwrite="true" WriteOnlyWhenDifferent="true" Lines="{ &quot;version&quot;: &quot;$(Version)&quot;, &quot;commit&quot;: &quot;$(AtsCommit)&quot;, &quot;built&quot;: &quot;$(AtsBuilt)&quot;, &quot;released&quot;: &quot;$(ReleaseDate)&quot; }" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(AtsBuildInfoPath)" LogicalName="build-info.json" />
+    </ItemGroup>
+  </Target>
+</Project>

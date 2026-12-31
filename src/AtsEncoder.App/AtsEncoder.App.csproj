@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>ATSEncoder</AssemblyName>
+    <!-- The exe keeps its old name (the installer, menu and single-instance names rely on it); Task Manager shows this. -->
+    <AssemblyTitle>ATS Encoder</AssemblyTitle>
+    <RootNamespace>AtsEncoder.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Title bar, taskbar, notification and right-click menu icon (ShellMenu points at the exe's first icon). -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+    <Resource Include="Assets\AppIcon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- WPF and Windows Forms share type names; only the notification icon uses Windows Forms. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AtsEncoder.Core\AtsEncoder.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The pinned FFmpeg build ships next to the app. -->
+    <None Include="..\..\tools\ffmpeg\ffmpeg.exe" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\tools\ffmpeg\ffprobe.exe" Link="ffmpeg\ffprobe.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\tools\ffmpeg\LICENSE" Link="licenses\FFmpeg-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The preview player in the details panel. LGPL 2.1, loaded as separate DLLs. -->
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+    <None Include="..\..\tools\libvlc\LGPL-2.1.txt" Link="licenses\LibVLC-LGPL-2.1.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup>
+    <!-- The app and its ffmpeg are x64 only, so ship only the x64 LibVLC (about a third of the package). -->
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The preview only plays local files into memory: no Lua, no network or disc access, no streaming out,
+         no encoders, no visualisations or subtitle rendering. -->
+    <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll;plugins\%2A%2A" />
+    <VlcWindowsX64ExcludeFiles Include="plugins\access_output\%2A%2A;plugins\stream_out\%2A%2A;plugins\mux\%2A%2A;plugins\visualization\%2A%2A;plugins\services_discovery\%2A%2A;plugins\lua\%2A%2A;plugins\text_renderer\%2A%2A;plugins\meta_engine\%2A%2A;plugins\video_splitter\%2A%2A;plugins\keystore\%2A%2A;plugins\control\%2A%2A;plugins\gui\%2A%2A;plugins\misc\%2A%2A" />
+    <VlcUnusedPlugin Include="access\access_srt;access\rist;access\dcp;access\libbluray;access\sftp;access\cdda;access\dtv;access\rtp;access\live555;access\nfs;access\https;access\http;access\ftp;access\vcd;access\vdr;access\access_mms;access\satip;access\smb;access\screen;access\udp;access\tcp;access\shm;access\timecode;access\access_wasapi;access\imem;access\access_imem;access\sdp" />
+    <VlcUnusedPlugin Include="codec\x26410b;codec\qsv;codec\twolame;codec\fluidsynth;codec\zvbi;codec\libass;codec\kate;codec\crystalhd;codec\aom" />
+    <VlcUnusedPlugin Include="demux\adaptive;demux\gme;demux\mod;demux\demux_chromecast;demux\playlist;video_output\caca;video_output\flaschen" />
+    <VlcWindowsX64ExcludeFiles Include="@(VlcUnusedPlugin->'plugins\%(RelativeDir)lib%(Filename)_plugin.dll')" />
+    <VlcWindowsX64ExcludeFiles Include="plugins\access\%2A.jar" />
+  </ItemGroup>
+  <!-- History uses SQLite, whose package carries native files for every platform. The app is
+       x64 only, so only win-x64's are kept, after build and after publish. -->
+  <Target Name="TrimSqliteRuntimes" AfterTargets="Build;Publish">
+    <ItemGroup>
+      <_AtsOtherRuntimes Include="$(OutDir)runtimes\**" Exclude="$(OutDir)runtimes\win-x64\**" />
+      <_AtsOtherRuntimes Include="$(PublishDir)runtimes\**" Exclude="$(PublishDir)runtimes\win-x64\**" Condition="'$(PublishDir)' != ''" />
+    </ItemGroup>
+    <Delete Files="@(_AtsOtherRuntimes)" />
+    <RemoveDir Directories="@(_AtsOtherRuntimes->'%(RootDir)%(Directory)')" ContinueOnError="true" />
+  </Target>
+</Project>

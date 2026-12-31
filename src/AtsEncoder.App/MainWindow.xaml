@@ -1,0 +1,452 @@
+﻿<Window x:Class="AtsEncoder.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AtsEncoder.App"
+        Title="ATS Encoder" Width="1400" Height="800" MinWidth="1220" MinHeight="640"
+        Style="{StaticResource BaseWindow}" Icon="Assets/AppIcon.ico" AllowDrop="True" WindowStartupLocation="CenterScreen"
+        Drop="OnDrop" DragOver="OnDragOver" Closing="OnClosing" PreviewKeyDown="OnWindowKeyDown">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar" />
+    </Window.TaskbarItemInfo>
+    <Window.Resources>
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKind}" Value="good">
+                    <Setter Property="Foreground" Value="{StaticResource Good}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="warn">
+                    <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="bad">
+                    <Setter Property="Foreground" Value="{StaticResource Bad}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Sub" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                <Trigger Property="Text" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- A wrapping line that takes no room, margin included, while it has nothing to say. -->
+        <Style x:Key="HideEmpty" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                <Trigger Property="Text" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="DetailLine">
+            <DockPanel Margin="0,1">
+                <TextBlock Text="{Binding Name}" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding Size}" TextAlignment="Right" TextWrapping="Wrap" />
+            </DockPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="18,12,18,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- What's new banner, once after an update -->
+        <Border Grid.Row="0" Background="{StaticResource AccentLight}" CornerRadius="6" Padding="12,8" Margin="0,0,0,10"
+                Visibility="{Binding ShowWhatsNew, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="12" Width="28" Height="28" Click="OnDismissWhatsNew" ToolTip="Close" AutomationProperties.Name="Close" />
+                <Button Style="{StaticResource Link}" local:Icon.Glyph="&#xE789;" Content="{Binding WhatsNewText}" Click="OnWhatsNew" VerticalAlignment="Center" HorizontalAlignment="Left" />
+            </DockPanel>
+        </Border>
+
+        <!-- Toolbar -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,10" LastChildFill="False">
+            <Button local:Icon.Glyph="&#xE710;" Content="_Add files" Click="OnAddFiles" ToolTip="Add videos to the list (MP4, MOV, M4V, MKV)" />
+            <Button local:Icon.Glyph="&#xE8F4;" Content="Add _folder" Click="OnAddFolder" Margin="8,0,0,0" ToolTip="Add every video in a folder" />
+            <CheckBox x:Name="IncludeSubfolders" Content="Include _subfolders" Margin="12,0,0,0" Checked="OnSubfoldersChanged" Unchecked="OnSubfoldersChanged" />
+            <Rectangle Width="1" Height="20" Fill="{StaticResource ControlBorder}" Margin="16,0" VerticalAlignment="Center" />
+            <Button local:Icon.Glyph="&#xE738;" Content="_Remove" Click="OnRemove" IsEnabled="{Binding CanRemove}"
+                    ToolTip="Remove the selected rows from the list (Delete). Files on disk are not touched." ToolTipService.ShowOnDisabled="True" />
+            <Button local:Icon.Glyph="&#xE894;" Content="_Clear finished" Click="OnClearFinished" Margin="8,0,0,0" IsEnabled="{Binding CanClearFinished}"
+                    ToolTip="Remove finished files from the list. Files on disk are not touched." ToolTipService.ShowOnDisabled="True" />
+            <Button local:Icon.Glyph="&#xE74D;" Content="Clear already compressed" Click="OnClearAlreadyCompressed" Margin="8,0,0,0" IsEnabled="{Binding CanClearAlreadyCompressed}"
+                    ToolTip="Remove the rows marked Already compressed or Made by ATS Encoder: videos that won't be compressed again. Files on disk are not touched."
+                    ToolTipService.ShowOnDisabled="True" />
+            <Button DockPanel.Dock="Right" local:Icon.Glyph="&#xE713;" Content="Se_ttings" Click="OnSettings" />
+            <Button DockPanel.Dock="Right" local:Icon.Glyph="&#xE81C;" Content="_History" Click="OnHistory" Margin="0,0,8,0"
+                    ToolTip="Earlier queues: sizes saved, reports and CSV export" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ScanStatus}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,14,0" />
+        </DockPanel>
+
+        <Border Grid.Row="2" Background="#FFF6E5" BorderBrush="#F1DDB3" BorderThickness="1" CornerRadius="6" Padding="12,4,4,4" Margin="0,0,0,10"
+                Visibility="{Binding HasInfo, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="12" Width="28" Height="28" Foreground="#5B4613" Click="OnDismissInfo" ToolTip="Close" AutomationProperties.Name="Close" />
+                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" Foreground="#9A6100" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock Text="{Binding Info}" Foreground="#5B4613" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- List and details -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <!-- Narrower on small screens (1280 px at 150 %), so the list's columns still fit. -->
+                <ColumnDefinition Width="0.3*" MinWidth="300" MaxWidth="400" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Panel}" Padding="0,4,0,0">
+                <Grid>
+                    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              CanUserReorderColumns="False" CanUserResizeRows="False" HeadersVisibility="Column" SelectionMode="Extended" SelectionUnit="FullRow"
+                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#EDEFF2" BorderThickness="0" Background="White"
+                              RowHeaderWidth="0" IsReadOnly="True" SelectionChanged="OnSelectionChanged" KeyDown="OnGridKeyDown"
+                              AllowDrop="True" PreviewMouseLeftButtonDown="OnRowPress" PreviewMouseMove="OnRowDrag" PreviewMouseLeftButtonUp="OnRowRelease"
+                              DragOver="OnRowDragOver" DragLeave="OnRowDragLeave" Drop="OnRowDrop" ContextMenuOpening="OnRowMenuOpening"
+                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" EnableRowVirtualization="True">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="White" />
+                                <Setter Property="Foreground" Value="#555F6A" />
+                                <Setter Property="Padding" Value="10,8" />
+                                <Setter Property="BorderBrush" Value="#E3E6EA" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <!-- Files are compressed from the top: the same order changes here, by dragging, Alt+arrows or this menu. -->
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem x:Name="MoveTopItem" Header="Move to _top" InputGestureText="Alt+Home" Click="OnMoveItem" Tag="Top" />
+                                <MenuItem x:Name="MoveUpItem" Header="Move _up" InputGestureText="Alt+Up" Click="OnMoveItem" Tag="Up" />
+                                <MenuItem x:Name="MoveDownItem" Header="Move _down" InputGestureText="Alt+Down" Click="OnMoveItem" Tag="Down" />
+                                <MenuItem x:Name="MoveBottomItem" Header="Move to _bottom" InputGestureText="Alt+End" Click="OnMoveItem" Tag="Bottom" />
+                                <Separator />
+                                <MenuItem Header="_Remove" InputGestureText="Delete" Click="OnRemove" IsEnabled="{Binding CanRemove}" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="MinHeight" Value="58" />
+                                <Setter Property="ToolTip" Value="{Binding Tooltip}" />
+                                <EventSetter Event="MouseDoubleClick" Handler="OnRowDoubleClick" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource AccentLight}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="Padding" Value="10,0" />
+                                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="DataGridCell">
+                                            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="{StaticResource Text}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="44" MinWidth="44">
+                                <DataGridTemplateColumn.Header>
+                                    <CheckBox IsThreeState="False" ToolTip="Select all"
+                                              IsChecked="{Binding DataContext.AllTicked, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding Ticked, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanTick}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="*" MinWidth="120">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="File" ToolTip="Files are compressed from the top down. Drag rows, or use Alt+Up and Alt+Down, to change the order." />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FileName}" FontSize="14.5" TextTrimming="CharacterEllipsis" />
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Tracks" FontSize="12.5" Margin="8,0,0,0"
+                                                        Click="OnTracks" IsEnabled="{Binding CanChooseTracks}" ToolTip="Choose the audio tracks and subtitles for this file"
+                                                        Visibility="{Binding HasTrackChoice, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="{Binding Meta}" Style="{StaticResource Sub}" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Size" Width="72" MinWidth="72">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding SizeText}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Quality" Width="140" MinWidth="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <ComboBox ItemsSource="{x:Static local:JobRow.QualityOptions}" SelectedItem="{Binding SelectedQuality, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      DisplayMemberPath="Name" IsEnabled="{Binding IsEditable}" ToolTip="{Binding QualityTip}"
+                                                      Visibility="{Binding ShowQualityPicker, Converter={StaticResource BoolToVis}}" />
+                                            <Border BorderBrush="{StaticResource ControlBorder}" BorderThickness="1" CornerRadius="5" Background="#F3F4F6" Padding="8,5"
+                                                    Visibility="{Binding ShowAuto, Converter={StaticResource BoolToVis}}" ToolTip="{Binding AutoTip}">
+                                                <TextBlock Text="{Binding AutoText}" Foreground="#4B5560" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Size limit" Width="138" MinWidth="138">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Visibility="{Binding ShowLimit, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <CheckBox IsChecked="{Binding SizeLimitOn, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsEditable}"
+                                                          ToolTip="Fit this file under a size instead of using a quality" />
+                                                <TextBox Text="{Binding SizeLimitText, UpdateSourceTrigger=PropertyChanged}" Width="56" Margin="8,0,6,0"
+                                                         IsEnabled="{Binding CanEditLimit}" MaxLength="7" AutomationProperties.Name="Size limit in MB">
+                                                    <TextBox.Style>
+                                                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasLimitError}" Value="True">
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource Bad}" />
+                                                                    <Setter Property="BorderThickness" Value="1.5" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBox.Style>
+                                                </TextBox>
+                                                <TextBlock Text="MB" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding LimitError}" Foreground="{StaticResource Bad}" FontSize="12"
+                                                       Visibility="{Binding HasLimitError, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Estimated size" Width="140" MinWidth="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding EstimateText}" />
+                                            <TextBlock Text="{Binding EstimateSub}" Style="{StaticResource Sub}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Status" Width="170" MinWidth="170">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource StatusText}" TextTrimming="CharacterEllipsis" />
+                                            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Height="4" Margin="0,4,0,2"
+                                                         Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}" />
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource Link}" local:Icon.Glyph="&#xE768;" Content="Play" FontSize="12.5" Margin="8,0,0,0"
+                                                        Click="OnPlayOutput" ToolTip="Play the compressed copy in the preview"
+                                                        Visibility="{Binding HasOutput, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="{Binding StatusSub}" Style="{StaticResource Sub}" ToolTip="{Binding StatusTip}" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Where dragged rows will land -->
+                    <Canvas IsHitTestVisible="False">
+                        <Rectangle x:Name="DropLine" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource Accent}" Visibility="Collapsed" />
+                    </Canvas>
+
+                    <!-- Empty list -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False" x:Name="EmptyHint">
+                        <TextBlock Text="&#xE898;" FontFamily="{StaticResource IconFont}" FontSize="40" Foreground="#9AA1A9" HorizontalAlignment="Center" Margin="0,0,0,14" />
+                        <TextBlock Text="Drop videos or folders here" FontSize="20" HorizontalAlignment="Center" Foreground="#4B5560" />
+                        <TextBlock Text="or use Add files and Add folder. MP4, MOV, M4V and MKV." Style="{StaticResource MutedText}" FontSize="14"
+                                   HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Details for the selected row -->
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="16">
+                <Grid>
+                    <TextBlock Text="Select a file to see its details." Style="{StaticResource MutedText}" FontSize="13.5"
+                               Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVis}}" />
+                    <!-- On a short window the picture shrinks first (to 72 at least), then the text below scrolls.
+                         Unreadable files have no picture: its rows take no room. -->
+                    <Grid x:Name="DetailsGrid" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}" LayoutUpdated="OnDetailsLayout">
+                        <Grid.RowDefinitions>
+                            <!-- Height set in code (OnDetailsLayout): 72 to 196, whatever the text below leaves. -->
+                            <RowDefinition x:Name="PreviewRow" Height="196" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Preview: a still until Play, then the video. Click to play or pause. -->
+                        <Border Grid.Row="0" DataContext="{Binding Preview}" Background="#15191E" CornerRadius="4" Cursor="Hand"
+                                MouseLeftButtonUp="OnPreviewClick" ToolTip="{Binding PlayTip}">
+                            <Grid ClipToBounds="True">
+                                <Image Source="{Binding Still}" Stretch="Uniform"
+                                       Visibility="{Binding ShowVideo, Converter={StaticResource InverseBoolToVis}}" />
+                                <Image Source="{Binding Video}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Visibility="{Binding ShowVideo, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="Loading picture…" Foreground="#AEB6BF" FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                           Margin="0,0,0,10" Visibility="{Binding LoadingStill, Converter={StaticResource BoolToVis}}" />
+                                <Border Width="52" Height="52" CornerRadius="26" Background="#B0101418" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Visibility="{Binding ShowBigPlay, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" Foreground="White" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0,0,0" />
+                                </Border>
+                                <TextBlock Text="Starting the player…" Foreground="White" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding Starting, Converter={StaticResource BoolToVis}}" />
+                                <Border Background="#D9101418" Padding="12,8" VerticalAlignment="Bottom"
+                                        Visibility="{Binding HasProblem, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Problem}" Foreground="White" TextWrapping="Wrap" FontSize="12.5" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Play, seek bar, time, sound -->
+                        <DockPanel Grid.Row="1" DataContext="{Binding Preview}" Margin="0,6,0,0"
+                                   Visibility="{Binding DataContext.SelectedRow.ShowPreview, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource IconButton}" Content="{Binding PlayGlyph}" ToolTip="{Binding PlayTip}" AutomationProperties.Name="{Binding PlayTip}" Focusable="False" Click="OnPreviewPlay" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{Binding MuteGlyph}" Click="OnPreviewMute" ToolTip="Sound on or off" AutomationProperties.Name="Sound on or off" Focusable="False" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center" Margin="6,0,2,0" />
+                            <Slider x:Name="SeekBar" Minimum="0" Maximum="1" Value="{Binding Position, Mode=OneWay}" IsMoveToPointEnabled="True" Focusable="False"
+                                    VerticalAlignment="Center" Margin="4,0" ToolTip="Drag to move through the video"
+                                    PreviewMouseLeftButtonDown="OnSeekDown" PreviewMouseLeftButtonUp="OnSeekUp" ValueChanged="OnSeekChanged" />
+                        </DockPanel>
+
+                        <!-- Show in folder, the outside player and, once there is a copy, Compare.
+                             Without a copy it is all on one line, to leave room for the text below. -->
+                        <StackPanel Grid.Row="2" DataContext="{Binding Preview}" Margin="0,6,0,0">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Visibility="{Binding HasOutput, Converter={StaticResource InverseBoolToVis}}" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource Link}" local:Icon.Glyph="&#xE8A7;" Content="Open in player" FontSize="12.5" Margin="12,0,0,0"
+                                            Click="OnOpenInPlayer" ToolTip="Open this video in your usual video player"
+                                            Visibility="{Binding DataContext.SelectedRow.ShowPreview, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                                <Button local:Icon.Glyph="&#xE838;" Content="Show in folder" Click="OnShowInFolder"
+                                        ToolTip="{Binding DataContext.SelectedRow.ShowInFolderTip, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            </DockPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding HasOutput, Converter={StaticResource BoolToVis}}">
+                                <Button Style="{StaticResource Link}" local:Icon.Glyph="&#xE71E;" Content="Compare" FontSize="12.5" Margin="0,2,12,2"
+                                        Click="OnCompareFull" ToolTip="See the original and the compressed copy together at this moment" />
+                                <Button Style="{StaticResource Link}" local:Icon.Glyph="&#xE8A7;" Content="Open in player" FontSize="12.5" Margin="0,2,0,2"
+                                        Click="OnOpenInPlayer" ToolTip="Open this video in your usual video player"
+                                        Visibility="{Binding DataContext.SelectedRow.ShowPreview, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,12,0,0">
+                        <StackPanel x:Name="InfoPanel" DataContext="{Binding SelectedRow}">
+                            <!-- Only what the list doesn't show: no name, sizes, resolution, length or quality here. -->
+                            <TextBlock Text="{Binding Folder}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Job.SourcePath}" />
+                            <TextBlock Text="{Binding CodecLine}" Foreground="{StaticResource Muted}" FontSize="13" Style="{StaticResource HideEmpty}" />
+                            <TextBlock Text="{Binding TracksLine}" Foreground="{StaticResource Muted}" FontSize="13" Style="{StaticResource HideEmpty}" />
+
+                            <!-- Before compressing: the size at each quality -->
+                            <StackPanel Visibility="{Binding ShowEstimates, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,4">
+                                <TextBlock Text="Estimated size by quality" FontWeight="SemiBold" />
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,1,0,0" Cursor="Help"
+                                           ToolTip="Estimates are approximate. After compressing, the list shows the real size." />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding EstimateLines}" ItemTemplate="{StaticResource DetailLine}" />
+                            <ProgressBar Value="{Binding EstimatePercentValue, Mode=OneWay}" Height="4" Margin="0,6,0,2"
+                                         Visibility="{Binding ShowEstimateProgress, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding EstimateNote}" Style="{StaticResource HideEmpty}" Foreground="{StaticResource Muted}" FontSize="12.5" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <!-- While compressing or paused: where it is -->
+                            <StackPanel Visibility="{Binding ShowRun, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding RunHeading}" FontWeight="SemiBold" Margin="0,12,0,6" />
+                                <ProgressBar Value="{Binding RunPercentValue, Mode=OneWay}" Height="6" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding RunLines}" ItemTemplate="{StaticResource DetailLine}" />
+                            </StackPanel>
+
+                            <!-- Finished: what was saved -->
+                            <StackPanel Visibility="{Binding ShowResult, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Result" FontWeight="SemiBold" Margin="0,12,0,4" />
+                                <ItemsControl ItemsSource="{Binding ResultLines}" ItemTemplate="{StaticResource DetailLine}" />
+                                <TextBlock Text="Saved as" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding SavedAs}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" ToolTip="{Binding Job.OutputPath}" />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Job.Warning}" Style="{StaticResource HideEmpty}" Foreground="{StaticResource Warn}" Margin="0,10,0,0" />
+                            <TextBlock Text="{Binding DetailsMessage}" Style="{StaticResource HideEmpty}" Margin="0,8,0,0" />
+
+                        </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom bar -->
+        <Grid Grid.Row="4" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Save to" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Button Click="OnSaveTo" MaxWidth="380" HorizontalContentAlignment="Left" local:Icon.Glyph="&#xE8B7;"
+                        ToolTip="Where the compressed copies are saved" AutomationProperties.Name="Save to">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding SaveToText}" TextTrimming="CharacterEllipsis" MaxWidth="300" VerticalAlignment="Center" />
+                        <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="10,1,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="24,0" VerticalAlignment="Center"
+                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding RunText}" />
+                <ProgressBar Value="{Binding OverallPercent, Mode=OneWay}" Height="5" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="When finished" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding FinishChoices}" SelectedValue="{Binding FinishAction}" SelectedValuePath="Action"
+                          DisplayMemberPath="Name" MinWidth="150" Margin="0,0,16,0" VerticalAlignment="Center"
+                          AutomationProperties.Name="When finished"
+                          ToolTip="Runs once after the whole queue, with 60 seconds to cancel. Goes back to Do nothing when the app restarts." />
+                <TextBlock Text="{Binding TotalText}" VerticalAlignment="Center" Margin="0,0,14,0"
+                           Visibility="{Binding IsIdle, Converter={StaticResource BoolToVis}}" />
+                <Button local:Icon.Glyph="&#xE768;" Content="{Binding StartLabel}" ToolTip="{Binding StartTip}" Style="{StaticResource Primary}" MinHeight="36" Click="OnStart" IsEnabled="{Binding CanStart}"
+                        Visibility="{Binding IsIdle, Converter={StaticResource BoolToVis}}" />
+                <Button local:Icon.Glyph="&#xE769;" Content="{Binding PauseLabel}" IsEnabled="{Binding CanPause}" MinHeight="36" Click="OnPause" Padding="20,0" Margin="0,0,8,0"
+                        ToolTip="Stop for now and keep the work done. Resume continues where it stopped, also after closing the app."
+                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+                <Button local:Icon.Glyph="&#xE71A;" Content="Cancel" MinHeight="36" Click="OnCancel" Padding="20,0"
+                        ToolTip="Stop and throw away the unfinished file. The original is unchanged."
+                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

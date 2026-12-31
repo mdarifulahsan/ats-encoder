@@ -1,0 +1,6 @@
+{
+  "version": "6.7.3",
+  "download": "https://api.nuget.org/v3-flatcontainer/tools.innosetup/6.7.3/tools.innosetup.6.7.3.nupkg",
+  "sha256": "f780898e402ff80612cc8d9fcb8c6e02932bd1cb4c900ffdaa31f9341cfb49f4",
+  "source": "https://github.com/jrsoftware/issrc"
+}

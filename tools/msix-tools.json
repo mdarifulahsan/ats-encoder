@@ -1,0 +1,7 @@
+{
+  "version": "10.0.28000.3231",
+  "download": "https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.buildtools/10.0.28000.3231/microsoft.windows.sdk.buildtools.10.0.28000.3231.nupkg",
+  "sha256": "8a4264ae5b6294fbe74718f954fe276a5ee88c0df2b2483a6e5f53ce2be963d0",
+  "bin": "bin/10.0.28000.0/x64",
+  "source": "https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools"
+}

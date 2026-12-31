@@ -1,0 +1,73 @@
+<Window x:Class="AtsEncoder.App.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AtsEncoder.App"
+        Title="Compression report" Width="980" Height="560" MinWidth="640" MinHeight="360"
+        Style="{StaticResource BaseWindow}" Icon="Assets/AppIcon.ico" WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+    <Window.Resources>
+        <Style x:Key="TileValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock x:Name="Heading" Style="{StaticResource Heading}" Margin="0,0,0,2" />
+            <TextBlock x:Name="SubHeading" Style="{StaticResource MutedText}" Margin="0,0,0,12" />
+        </StackPanel>
+
+        <!-- Totals: from the same rows as the list below, so they always match. -->
+        <UniformGrid Grid.Row="1" Rows="1" Margin="0,0,0,12">
+            <Border Style="{StaticResource Panel}" Padding="14,10" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="Files" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="FilesValue" Style="{StaticResource TileValue}" />
+                    <TextBlock x:Name="FilesNote" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}" Padding="14,10" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="Before → after" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="SizesValue" Style="{StaticResource TileValue}" />
+                    <TextBlock Text="Files with a copy only" Style="{StaticResource MutedText}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}" Padding="14,10" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="Saved" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="SavedValue" Style="{StaticResource TileValue}" Foreground="{StaticResource Good}" />
+                    <TextBlock x:Name="SavedNote" Style="{StaticResource MutedText}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="Time" Style="{StaticResource MutedText}" />
+                    <TextBlock x:Name="TimeValue" Style="{StaticResource TileValue}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Border Grid.Row="2" Style="{StaticResource Panel}" Padding="0,4,0,0">
+            <local:ResultsGrid x:Name="Results" />
+        </Border>
+
+        <DockPanel Grid.Row="3" Margin="0,14,0,0" LastChildFill="False">
+            <Button x:Name="OpenFolderButton" local:Icon.Glyph="&#xE838;" Content="Open _folder" Click="OnOpenFolder" Margin="0,0,8,0"
+                    ToolTip="Show the selected file's copy (or the first copy) in File Explorer" />
+            <Button x:Name="CompareButton" local:Icon.Glyph="&#xE8A9;" Content="_Compare" Click="OnCompare" Margin="0,0,8,0"
+                    ToolTip="Original and compressed at the same moment, with a line to drag or side by side" />
+            <Button x:Name="TrySmallerButton" local:Icon.Glyph="&#xE73F;" Content="_Try smaller" Click="OnTrySmaller" Margin="0,0,8,0"
+                    ToolTip="Compress the selected original again at the next lower quality" />
+            <Button local:Icon.Glyph="&#xE74E;" Content="_Export CSV…" Click="OnExport"
+                    ToolTip="Save this report as a spreadsheet file (opens in Excel)" />
+            <Button DockPanel.Dock="Right" Content="Close" IsCancel="True" MinWidth="96" Click="OnClose" />
+        </DockPanel>
+    </Grid>
+</Window>

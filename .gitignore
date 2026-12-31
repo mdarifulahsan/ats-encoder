@@ -1,0 +1,25 @@
+# Test videos and outputs
+*.mp4
+*.mov
+*.m4v
+*.mkv
+# Local settings and secrets
+.env
+.claude/
+CLAUDE.md
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+# Pinned FFmpeg build: fetch with tools/get-ffmpeg.ps1 (version and SHA-256 are in tools/ffmpeg.json)
+tools/ffmpeg/
+publish/
+# The installer and its staging folder, and the Inno Setup copy that builds it
+artifacts/
+tools/innosetup/
+# The Windows SDK packaging tools that build the MSIX (tools/msix-tools.json)
+tools/msix-tools/
+# Signing certificates
+*.pfx
+*.p12

@@ -1,0 +1,64 @@
+<Window x:Class="AtsEncoder.App.HistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AtsEncoder.App"
+        Title="History" Width="1040" Height="680" MinWidth="700" MinHeight="420"
+        Style="{StaticResource BaseWindow}" Icon="Assets/AppIcon.ico" WindowStartupLocation="CenterOwner" ShowInTaskbar="True">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" MinHeight="120" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="3*" MinHeight="120" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,12">
+            <ComboBox x:Name="DateFilter" DockPanel.Dock="Right" Width="150" SelectedIndex="0" SelectionChanged="OnFilterChanged"
+                      AutomationProperties.Name="Date">
+                <ComboBoxItem Content="All dates" />
+                <ComboBoxItem Content="Last 7 days" />
+                <ComboBoxItem Content="Last 30 days" />
+            </ComboBox>
+            <TextBlock Text="Search by file name" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox x:Name="Search" Width="260" HorizontalAlignment="Left" TextChanged="OnFilterChanged" AutomationProperties.Name="Search by file name" />
+        </DockPanel>
+
+        <TextBlock x:Name="Off" Grid.Row="1" TextWrapping="Wrap" Foreground="{StaticResource Warn}" Margin="0,0,0,10" Visibility="Collapsed"
+                   Text="History is turned off in Settings, so new queues aren't recorded. Earlier ones are still here." />
+
+        <Border Grid.Row="2" Style="{StaticResource Panel}" Padding="0,4,0,0">
+            <Grid>
+                <DataGrid x:Name="Runs" Style="{StaticResource ResultsGrid}" SelectionChanged="OnRunSelected" MouseDoubleClick="OnRunDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="170" />
+                        <DataGridTextColumn Header="Files" Binding="{Binding Files}" Width="70" />
+                        <DataGridTextColumn Header="Quality or size limit" Binding="{Binding Run.TargetText}" Width="*" />
+                        <DataGridTextColumn Header="Before" Binding="{Binding Before}" Width="96" />
+                        <DataGridTextColumn Header="After" Binding="{Binding After}" Width="96" />
+                        <DataGridTextColumn Header="Saved" Binding="{Binding Saved}" Width="130" />
+                        <DataGridTextColumn Header="Result" Binding="{Binding Run.ResultText}" Width="180" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="Empty" Style="{StaticResource MutedText}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="3" x:Name="FilesHeading" FontWeight="SemiBold" Margin="0,14,0,6" Text="Files" />
+        <Border Grid.Row="4" Style="{StaticResource Panel}" Padding="0,4,0,0">
+            <local:ResultsGrid x:Name="Files" />
+        </Border>
+
+        <DockPanel Grid.Row="5" Margin="0,14,0,0" LastChildFill="False">
+            <Button x:Name="ReportButton" local:Icon.Glyph="&#xE9F9;" Content="Open _report" Click="OnOpenReport" Margin="0,0,8,0" />
+            <Button x:Name="FolderButton" local:Icon.Glyph="&#xE838;" Content="Open _folder" Click="OnOpenFolder" Margin="0,0,8,0"
+                    ToolTip="Show the selected file's copy (or the queue's first copy) in File Explorer" />
+            <Button x:Name="CsvButton" local:Icon.Glyph="&#xE74E;" Content="_Export CSV…" Click="OnExport"
+                    ToolTip="Save the selected queue as a spreadsheet file (opens in Excel)" />
+            <Button DockPanel.Dock="Right" Content="Close" IsCancel="True" MinWidth="96" Click="OnClose" />
+            <Button DockPanel.Dock="Right" x:Name="ClearButton" local:Icon.Glyph="&#xE74D;" Content="C_lear history…" Click="OnClear" Margin="0,0,8,0"
+                    ToolTip="Delete every entry. Videos are never deleted." />
+        </DockPanel>
+    </Grid>
+</Window>

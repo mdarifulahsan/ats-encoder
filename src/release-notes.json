@@ -1,0 +1,28 @@
+[
+  {
+    "version": "2.0.0",
+    "date": "",
+    "items": [
+      "Compare the original and the compressed copy: a line to drag, side by side, switching, or only the differences. Both can play in step.",
+      "Keep extra audio tracks and text subtitles, and choose the tracks for each file.",
+      "When finished: quit, sleep, hibernate or shut down after the queue.",
+      "A compression report after each queue, a History window and CSV export.",
+      "Change the order files are compressed in: drag rows, use Alt+Up and Alt+Down, or right-click.",
+      "Clear already compressed removes the rows the app won't compress again, in one click.",
+      "A simpler details panel that no longer repeats what the list shows."
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "",
+    "items": [
+      "Add videos with Add files, Add folder or drag and drop.",
+      "Choose a quality or a size limit for each file, with an estimated size before you start.",
+      "Every copy is checked against the original. A copy that fails the check is never saved.",
+      "Right-click menu in File Explorer.",
+      "Pause a file or the whole queue and continue later, even after closing the app.",
+      "Optional fast compression on the graphics chip (Intel Quick Sync), in Settings.",
+      "Progress and time left, also on the taskbar icon."
+    ]
+  }
+]
