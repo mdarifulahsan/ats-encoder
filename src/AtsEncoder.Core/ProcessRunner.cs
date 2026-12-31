@@ -34,15 +34,8 @@ public static class ProcessRunner
         ct.ThrowIfCancellationRequested();
         using var p = new Process { StartInfo = psi };
         var tail = new Queue<string>();
-        var stdoutDone = new TaskCompletionSource();
-        var stderrDone = new TaskCompletionSource();
-        p.OutputDataReceived += (_, e) => { if (e.Data is null) stdoutDone.TrySetResult(); else onStdout?.Invoke(e.Data); };
-        p.ErrorDataReceived += (_, e) =>
-        {
-            if (e.Data is null) { stderrDone.TrySetResult(); return; }
-            lock (tail) { tail.Enqueue(e.Data); while (tail.Count > tailLines) tail.Dequeue(); }
-            onStderr?.Invoke(e.Data);
-        };
+        var stdoutDone = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stderrDone = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         p.Start();
         KillOnCloseJob.Assign(p);
@@ -57,8 +50,12 @@ public static class ProcessRunner
         }
         catch (InvalidOperationException) { } // already exited
         catch (System.ComponentModel.Win32Exception) { }
-        p.BeginOutputReadLine();
-        p.BeginErrorReadLine();
+        ReadLines(p.StandardOutput, line => onStdout?.Invoke(line), stdoutDone);
+        ReadLines(p.StandardError, line =>
+        {
+            lock (tail) { tail.Enqueue(line); while (tail.Count > tailLines) tail.Dequeue(); }
+            onStderr?.Invoke(line);
+        }, stderrDone);
 
         using (ct.Register(() => _ = StopAsync(p, stopGrace?.Invoke() ?? DefaultStopGrace)))
         {
@@ -68,6 +65,17 @@ public static class ProcessRunner
         ct.ThrowIfCancellationRequested();
         lock (tail) return new ProcessResult(p.ExitCode, tail.ToArray());
     }
+
+    /// <summary>Reads lines on a thread of its own. Not BeginOutputReadLine: on Windows each of those reads can block a
+    /// thread-pool thread for as long as the process runs, so on a 4-core computer ffmpeg and one ffprobe stop every
+    /// timer and continuation in the app (chunks weren't recorded, and a pause waited until ffmpeg had finished).</summary>
+    static void ReadLines(StreamReader reader, Action<string> onLine, TaskCompletionSource done) =>
+        new Thread(() =>
+        {
+            try { while (reader.ReadLine() is { } line) onLine(line); }
+            catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException) { } // the process was disposed
+            finally { done.TrySetResult(); }
+        }) { IsBackground = true, Name = "Process output" }.Start();
 
     static readonly TimeSpan DefaultStopGrace = TimeSpan.FromSeconds(2);
 

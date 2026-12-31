@@ -206,7 +206,6 @@ public sealed class FfmpegEngine(Tools tools, string appVersion, Func<bool> lowP
         catch (IOException) { return; } // next time
         // A line ffmpeg is still writing has no end time yet (name,start,end): leave it for next time.
         if (lines.Count > 0 && lines[^1].Split(',').Length < 3) lines.RemoveAt(lines.Count - 1);
-        bool added = false;
         foreach (var line in lines)
         {
             var name = line.Split(',')[0].Trim();
@@ -215,9 +214,8 @@ public sealed class FfmpegEngine(Tools tools, string appVersion, Func<bool> lowP
             if (await LastFrameTimeAsync(path) is not double last) break; // can't read it: not counted, it'll be redone
             // The next chunk starts just after this chunk's last frame (1 ms: far less than any frame gap, far more than rounding).
             parts.Segments.Add(new DoneSegment(name, new FileInfo(path).Length, Math.Round(last - TsOffset + 0.001, 6)));
-            added = true;
+            partsChanged(); // after each one: reading a chunk can be slow, and a pause or crash shouldn't wait for the rest
         }
-        if (added) partsChanged();
     }
 
     async Task<double?> LastFrameTimeAsync(string chunk)
