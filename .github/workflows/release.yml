@@ -1,0 +1,181 @@
+# Builds, tests and signs a release, then makes a draft GitHub Release with the installer.
+#
+# Start it by pushing a tag that matches the version in src/Directory.Build.props, for example:
+#   git tag v2.0.0 && git push origin v2.0.0
+# or run it by hand from the Actions tab (it then keeps the installer as a workflow artifact, with no release).
+#
+# Signing uses SignPath (see .signpath/README.md). Until the SIGNPATH_ORGANIZATION_ID repository variable is set,
+# the workflow builds the same installer unsigned.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the draft release
+  actions: read   # SignPath reads the uploaded artifacts
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    env:
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read the version
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content src/Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "Tag $env:GITHUB_REF_NAME doesn't match version $v in src/Directory.Build.props."
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "date=$(Get-Date -Format yyyy-MM-dd)" >> $env:GITHUB_OUTPUT
+
+      - name: Get FFmpeg
+        shell: pwsh
+        run: ./tools/get-ffmpeg.ps1
+
+      - name: Test
+        run: dotnet test src/AtsEncoder.sln -c Release --nologo
+
+      - name: Publish the app
+        shell: pwsh
+        run: ./tools/build-installer.ps1 -Step Publish -ReleaseDate ${{ steps.version.outputs.date }}
+
+      # ---------- Sign the app's own files (FFmpeg, LibVLC and .NET are left as their projects ship them) ----------
+      - name: Collect the files to sign
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory artifacts/to-sign | Out-Null
+          foreach ($f in 'ATSEncoder.exe', 'ATSEncoder.dll', 'AtsEncoder.Core.dll') { Copy-Item "artifacts/app/$f" artifacts/to-sign }
+
+      - name: Upload the files to sign
+        if: env.SIGN == 'true'
+        id: upload-app
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-unsigned
+          path: artifacts/to-sign/
+          if-no-files-found: error
+
+      - name: Sign the app files
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: app-files
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200 # each release is approved by hand in SignPath
+          output-artifact-directory: artifacts/signed-app
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+
+      - name: Put the signed files back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          foreach ($f in 'ATSEncoder.exe', 'ATSEncoder.dll', 'AtsEncoder.Core.dll') {
+            $signed = Get-ChildItem artifacts/signed-app -Recurse -Filter $f | Select-Object -First 1
+            if (-not $signed) { throw "$f is missing from the signed artifact." }
+            $s = Get-AuthenticodeSignature $signed.FullName
+            if ($s.Status -ne 'Valid') { throw "$f isn't validly signed: $($s.Status) $($s.StatusMessage)" }
+            Copy-Item $signed.FullName "artifacts/app/$f" -Force
+          }
+
+      # ---------- Build the installer, then sign it ----------
+      - name: Build the installer
+        shell: pwsh
+        run: ./tools/build-installer.ps1 -Step Package
+
+      - name: Upload the installer to sign
+        if: env.SIGN == 'true'
+        id: upload-setup
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/ATS-Encoder-Setup-${{ steps.version.outputs.version }}.exe
+          archive: false
+          if-no-files-found: error
+
+      - name: Sign the installer
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          skip-decompress: true
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: artifacts/signed-setup
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+
+      - name: Put the signed installer back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          $name = 'ATS-Encoder-Setup-${{ steps.version.outputs.version }}.exe'
+          $signed = Get-ChildItem artifacts/signed-setup -Recurse -File | Select-Object -First 1
+          if (-not $signed) { throw 'The signed installer is missing.' }
+          $s = Get-AuthenticodeSignature $signed.FullName
+          if ($s.Status -ne 'Valid') { throw "The installer isn't validly signed: $($s.Status) $($s.StatusMessage)" }
+          Copy-Item $signed.FullName "artifacts/$name" -Force
+
+      # ---------- Publish ----------
+      - name: Write the release notes
+        id: notes
+        shell: pwsh
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          $setup = "artifacts/ATS-Encoder-Setup-$v.exe"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          $note = (Get-Content src/release-notes.json -Raw | ConvertFrom-Json) | Where-Object version -eq $v
+          $ff = Get-Content tools/ffmpeg.json -Raw | ConvertFrom-Json
+          $signed = if ($env:SIGN -eq 'true') { 'Signed by SignPath Foundation. Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [code signing policy](https://github.com/${{ github.repository }}#code-signing-policy).' } else { 'This build is not signed, so Windows may warn about an unknown publisher.' }
+          $lines = @('## What''s new', '') + ($note.items | ForEach-Object { "- $_" }) + @(
+            '', '## Download', '',
+            "**ATS-Encoder-Setup-$v.exe**: Windows 10 (1809 or later) or Windows 11, 64-bit. Installs for the current user without administrator rights.",
+            '', "SHA-256: ``$hash``", '', $signed, '',
+            '## Third-party source code', '',
+            "This release ships FFmpeg $($ff.version) ($($ff.build), $($ff.license)). FFmpeg source: $($ff.source). How the build is made, and the libraries it includes: https://www.gyan.dev/ffmpeg/builds/. See [THIRD-PARTY-NOTICES.md](https://github.com/${{ github.repository }}/blob/v$v/THIRD-PARTY-NOTICES.md).")
+          $lines | Set-Content artifacts/release-notes.md -Encoding utf8
+
+      - name: Create a draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create '${{ github.ref_name }}' 'artifacts/ATS-Encoder-Setup-${{ steps.version.outputs.version }}.exe' `
+            --draft --title 'ATS Encoder ${{ steps.version.outputs.version }}' --notes-file artifacts/release-notes.md
+
+      - name: Keep the installer (run by hand)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: |
+            artifacts/ATS-Encoder-Setup-${{ steps.version.outputs.version }}.exe
+            artifacts/release-notes.md

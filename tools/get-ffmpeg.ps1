@@ -12,7 +12,7 @@ try {
     Invoke-WebRequest -Uri $pin.download -OutFile $zip -UseBasicParsing
     $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($hash -ne $pin.zipSha256) {
-        throw "The download doesn't match tools\ffmpeg.json (got $hash). The release may have moved on: pin the new build on purpose, or download the archived $($pin.version) build."
+        throw "The download doesn't match tools\ffmpeg.json (got $hash)."
     }
     Expand-Archive $zip (Join-Path $tmp 'x')
     $dir = (Get-ChildItem (Join-Path $tmp 'x') -Directory)[0].FullName

@@ -80,6 +80,24 @@ The version is typed once, in `src/Directory.Build.props`. Release notes are in 
 - HDR and 10-bit videos are refused, because converting them can shift the colours.
 - On Windows 11 the right-click menu of the installer version is under "Show more options".
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Releases are built from this repository by [GitHub Actions](.github/workflows/release.yml) and signed only after a maintainer approves each one. Only ATS Encoder's own files are signed: `ATSEncoder.exe`, its libraries and the installer. FFmpeg, LibVLC and .NET are included as their projects publish them.
+
+Team roles:
+- Committers and reviewers: [mdarifulahsan](https://github.com/mdarifulahsan)
+- Approvers: [mdarifulahsan](https://github.com/mdarifulahsan)
+
+Changes from anyone else come as pull requests and are reviewed by a committer before they are merged.
+
+### Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+The only network request ATS Encoder makes is **Check for updates** in the About window, and only when you click it. It downloads [`update.json`](update.json) from GitHub and sends no identifiers. GitHub's [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies to that request. Videos never leave your computer.
+
 ## Contributing
 
 Bug reports and pull requests are welcome. Please open an issue before starting on a large change. Run `dotnet test src\AtsEncoder.sln` before sending a pull request.

@@ -6,6 +6,8 @@
     <ReleaseDate Condition="'$(ReleaseDate)' == ''"></ReleaseDate>
     <Company>ATS Encoder</Company>
     <Product>ATS Encoder</Product>
+    <!-- Product version is exactly $(Version) in every file: code signing checks it. The commit is in build-info.json. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

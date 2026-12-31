@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "installer": the Inno Setup installer, uploaded as a single file
+     (actions/upload-artifact with archive: false). Paste this into SignPath under
+     Project → Artifact configurations, with the slug installer. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <pe-file product-name="ATS Encoder" product-version="${version}">
+    <authenticode-sign />
+  </pe-file>
+</artifact-configuration>

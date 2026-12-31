@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "app-files": the app's own files, before they go into the installer.
+     The release workflow uploads only these three files (zipped by actions/upload-artifact). FFmpeg, LibVLC and
+     .NET stay as their projects ship them and are not sent for signing. Paste this into SignPath under
+     Project → Artifact configurations, with the slug app-files. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="ATS Encoder" product-version="${version}">
+      <include path="ATSEncoder.exe" />
+      <include path="ATSEncoder.dll" />
+      <include path="AtsEncoder.Core.dll" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>
