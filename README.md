@@ -6,7 +6,7 @@ ATS Encoder is a free Windows app that shrinks MP4, MOV, M4V and MKV files, ofte
 
 Everything happens on your computer: no upload, no account, no watermark, no ads.
 
-**[Download the latest version](https://github.com/sislamats-blip/ats-encoder/releases/latest)** · Windows 10 (1809 or later) or Windows 11, 64-bit
+**[Download the latest version](https://github.com/mdarifulahsan/ats-encoder/releases/latest)** · Windows 10 (1809 or later) or Windows 11, 64-bit
 
 ## Features
 

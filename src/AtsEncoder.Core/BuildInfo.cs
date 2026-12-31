@@ -16,7 +16,7 @@ public static class BuildInfo
     /// <summary>Shown in the About window.</summary>
     public const string Publisher = "ATS Encoder";
     /// <summary>update.json in the repository: the latest version and where to get it. Null turns the check off.</summary>
-    public static readonly string? UpdateUrl = "https://raw.githubusercontent.com/sislamats-blip/ats-encoder/main/update.json";
+    public static readonly string? UpdateUrl = "https://raw.githubusercontent.com/mdarifulahsan/ats-encoder/main/update.json";
 
     static readonly JsonElement Build = Load("build-info.json");
     public static string Version => Str(Build, "version") ?? "0.0.0";
