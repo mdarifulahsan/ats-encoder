@@ -86,8 +86,12 @@ public sealed class Settings
     /// <summary>Record each queue in history.db for the History window.</summary>
     public bool KeepHistory { get; set; } = true;
     public ContextMenuSettings ContextMenu { get; set; } = new();
+    /// <summary>"system" (the same as Windows), "light" or "dark".</summary>
+    public string Theme { get; set; } = ThemeSystem;
     public string? LastRunVersion { get; set; }
     public DateTime? LastUpdateCheckUtc { get; set; }
+
+    public const string ThemeSystem = "system", ThemeLight = "light", ThemeDark = "dark";
 
     public Quality DefaultQualityValue => Qualities.FromKey(DefaultQuality) ?? Quality.Maximum;
 
@@ -124,6 +128,7 @@ public static class SettingsStore
         if (!Units.TryParseLimitMb(s.DefaultSizeLimit.Mb.ToString(), out _)) s.DefaultSizeLimit.Mb = 200;
         if (s.AudioTracks is not (TrackPlanner.AudioMain or TrackPlanner.AudioAll)) s.AudioTracks = TrackPlanner.AudioMain;
         if (s.Subtitles is not (TrackPlanner.SubsDrop or TrackPlanner.SubsKeepText)) s.Subtitles = TrackPlanner.SubsDrop;
+        if (s.Theme is not (Settings.ThemeLight or Settings.ThemeDark)) s.Theme = Settings.ThemeSystem;
         s.Schema = 1;
         return s;
     }

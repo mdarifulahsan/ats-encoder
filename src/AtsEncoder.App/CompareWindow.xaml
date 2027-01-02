@@ -5,7 +5,7 @@
         Title="Compare" Width="1200" Height="820" MinWidth="640" MinHeight="420"
         Style="{StaticResource BaseWindow}" Icon="Assets/AppIcon.ico" WindowStartupLocation="CenterOwner" ShowInTaskbar="True"
         UseLayoutRounding="True" PreviewKeyDown="OnKey">
-    <Grid Margin="16,12,16,12">
+    <Grid Margin="20,16,20,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -16,7 +16,7 @@
         <!-- Which file, and how big -->
         <DockPanel Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Muted}" />
+                <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Muted}" />
                 <RadioButton x:Name="ZoomFit" Style="{StaticResource Segment}" GroupName="zoom" Content="Fit" IsChecked="True" Checked="OnZoom"
                              ToolTip="The whole picture (F)" />
                 <RadioButton x:Name="Zoom100" Style="{StaticResource Segment}" GroupName="zoom" Content="100%" Checked="OnZoom" Margin="-1,0,0,0"
@@ -37,13 +37,13 @@
                     <RadioButton x:Name="ShowOriginal" Style="{StaticResource Segment}" GroupName="side" Content="Original" Checked="OnSide" />
                     <RadioButton x:Name="ShowCopy" Style="{StaticResource Segment}" GroupName="side" Content="Compressed" IsChecked="True" Checked="OnSide" Margin="-1,0,0,0" />
                 </StackPanel>
-                <TextBlock x:Name="SizesText" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="SizesText" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="16,0,0,0" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DockPanel>
 
         <!-- The frames. Slider: the original lies on top of the copy, cut off at the line. Side by side: the original is in
              the first view and the copy in the second, which scroll together. -->
-        <Border Grid.Row="1" Background="#15191E" CornerRadius="4" ClipToBounds="True">
+        <Border Grid.Row="1" Background="{StaticResource VideoBg}" CornerRadius="4" ClipToBounds="True">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -69,42 +69,42 @@
                     <Thumb.Template>
                         <ControlTemplate TargetType="Thumb">
                             <Grid Background="Transparent">
-                                <Rectangle Width="3" Fill="White" HorizontalAlignment="Center" />
-                                <Border Width="40" Height="40" CornerRadius="20" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Path Data="M 6,0 L 0,5 L 6,10 Z M 10,0 L 16,5 L 10,10 Z" Fill="#1D232A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Rectangle Width="3" Fill="{StaticResource VideoText}" HorizontalAlignment="Center" />
+                                <Border Width="40" Height="40" CornerRadius="20" Background="{StaticResource VideoText}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Data="M 6,0 L 0,5 L 6,10 Z M 10,0 L 16,5 L 10,10 Z" Fill="{StaticResource VideoInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                             </Grid>
                         </ControlTemplate>
                     </Thumb.Template>
                 </Thumb>
 
-                <Border x:Name="LeftBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="10,4" CornerRadius="4" Background="#D9101418"
+                <Border x:Name="LeftBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="10,4" CornerRadius="4" Background="{StaticResource VideoLabelBg}"
                         IsHitTestVisible="False">
-                    <TextBlock x:Name="BadgeText" Foreground="White" FontWeight="SemiBold" />
+                    <TextBlock x:Name="BadgeText" Foreground="{StaticResource VideoText}" FontWeight="SemiBold" />
                 </Border>
                 <Border x:Name="RightBadge" Grid.ColumnSpan="3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10,10,24,10" Padding="10,4" CornerRadius="4"
-                        Background="{StaticResource Accent}" IsHitTestVisible="False">
-                    <TextBlock x:Name="RightBadgeText" Foreground="White" FontWeight="SemiBold" />
+                        Background="{DynamicResource Accent}" IsHitTestVisible="False">
+                    <TextBlock x:Name="RightBadgeText" Foreground="{DynamicResource OnAccent}" FontWeight="SemiBold" />
                 </Border>
-                <TextBlock x:Name="Status" Grid.ColumnSpan="3" Foreground="#AEB6BF" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                <TextBlock x:Name="Status" Grid.ColumnSpan="3" Foreground="{StaticResource VideoMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
                            TextAlignment="Center" MaxWidth="460" IsHitTestVisible="False" />
             </Grid>
         </Border>
 
         <!-- The moment -->
         <DockPanel Grid.Row="2" Margin="0,10,0,0">
-            <Button x:Name="PlayButton" DockPanel.Dock="Left" local:Icon.Glyph="&#xE768;" Content="Play" Padding="10,2" MinHeight="0" MinWidth="84" Margin="0,0,8,0"
+            <Button x:Name="PlayButton" DockPanel.Dock="Left" local:Icon.Glyph="&#xE768;" Content="Play" Padding="10,2" MinWidth="84" Margin="0,0,8,0"
                     Click="OnPlay" ToolTip="Play both videos in step, without sound (Space)" Focusable="False" />
-            <Button DockPanel.Dock="Left" Content="−1 s" Padding="8,2" MinHeight="0" Margin="0,0,4,0" Click="OnBackSecond" ToolTip="1 second back (Shift+Left)" AutomationProperties.Name="1 second back" Focusable="False" />
+            <Button DockPanel.Dock="Left" Content="−1 s" Padding="8,2" Margin="0,0,4,0" Click="OnBackSecond" ToolTip="1 second back (Shift+Left)" AutomationProperties.Name="1 second back" Focusable="False" />
             <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Content="&#xE76B;" Click="OnBackFrame" ToolTip="Previous frame (Left)" AutomationProperties.Name="Previous frame" Focusable="False" />
             <TextBlock DockPanel.Dock="Right" x:Name="TimeText" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="130" />
-            <Button DockPanel.Dock="Right" Content="+1 s" Padding="8,2" MinHeight="0" Margin="4,0,0,0" Click="OnForwardSecond" ToolTip="1 second forward (Shift+Right)" AutomationProperties.Name="1 second forward" Focusable="False" />
+            <Button DockPanel.Dock="Right" Content="+1 s" Padding="8,2" Margin="4,0,0,0" Click="OnForwardSecond" ToolTip="1 second forward (Shift+Right)" AutomationProperties.Name="1 second forward" Focusable="False" />
             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE76C;" Click="OnForwardFrame" ToolTip="Next frame (Right)" AutomationProperties.Name="Next frame" Focusable="False" />
             <Slider x:Name="Seek" Minimum="0" Maximum="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" Margin="6,0" Focusable="False"
                     ValueChanged="OnSeek" ToolTip="Drag to choose the moment" />
         </DockPanel>
 
-        <DockPanel Grid.Row="3" Margin="0,8,0,0">
+        <DockPanel Grid.Row="3" Margin="0,10,0,0">
             <Button DockPanel.Dock="Right" Content="Close" IsCancel="True" MinWidth="96" Click="OnClose" />
             <TextBlock x:Name="Hint" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
         </DockPanel>

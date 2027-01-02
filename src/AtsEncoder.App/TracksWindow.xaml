@@ -33,7 +33,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Text="This file has no audio." Style="{StaticResource MutedText}" Visibility="{Binding NoAudioInFile, Converter={StaticResource BoolToVis}}" />
-                <TextBlock Text="The copy will have no sound." Foreground="{StaticResource Warn}" FontWeight="SemiBold" Margin="0,0,0,8"
+                <TextBlock Text="The copy will have no sound." Foreground="{DynamicResource Warn}" FontWeight="SemiBold" Margin="0,0,0,8"
                            Visibility="{Binding NoSound, Converter={StaticResource BoolToVis}}" />
 
                 <TextBlock Text="Subtitles" FontWeight="SemiBold" Margin="0,8,0,6" Visibility="{Binding HasSubtitles, Converter={StaticResource BoolToVis}}" />
@@ -43,7 +43,7 @@
                             <StackPanel Margin="0,0,0,8">
                                 <CheckBox Content="{Binding Label}" IsChecked="{Binding Kept}" IsEnabled="{Binding CanKeep}" Margin="0"
                                           ToolTipService.ShowOnDisabled="True" ToolTip="{Binding Note}" />
-                                <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" Margin="22,0,0,0"
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" Margin="26,0,0,0"
                                            Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                         </DataTemplate>

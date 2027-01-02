@@ -15,15 +15,26 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <Grid>
+            <Grid Margin="0,0,4,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,14">
+                    <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Appearance" Style="{StaticResource Heading}" />
+                            <DockPanel>
+                                <TextBlock Text="Theme" Width="72" VerticalAlignment="Center" />
+                                <ComboBox ItemsSource="{Binding ThemeChoices}" SelectedValue="{Binding Theme}" SelectedValuePath="Key" DisplayMemberPath="Label"
+                                          AutomationProperties.Name="Theme" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Defaults" Style="{StaticResource Heading}" />
                             <DockPanel Margin="0,0,0,10">
@@ -45,14 +56,14 @@
                                 <TextBox Text="{Binding SizeLimitText, UpdateSourceTrigger=PropertyChanged}" Width="80" Margin="12,0,6,0" />
                                 <TextBlock Text="MB" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="Enter a whole number from 1 to 100,000." Foreground="{StaticResource Bad}" FontSize="12"
+                            <TextBlock Text="Enter a whole number from 1 to 100,000." Foreground="{DynamicResource Bad}" FontSize="12"
                                        Visibility="{Binding SizeLimitInvalid, Converter={StaticResource BoolToVis}}" />
                             <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0"
                                        Text="When ticked, new files are fitted under this size instead of using the quality above. Each file can still be changed in the list. The right-click item &quot;Under … MB&quot; always uses this size." />
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,14">
+                    <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="While compressing" Style="{StaticResource Heading}" />
                             <CheckBox Content="Keep the computer awake" IsChecked="{Binding Settings.KeepAwake}" />
@@ -60,7 +71,7 @@
                             <CheckBox Content="Show a notification when the queue ends" IsChecked="{Binding Settings.NotifyWhenDone}" />
                             <CheckBox Content="Use the graphics chip to compress faster" IsChecked="{Binding Settings.UseGraphicsChip}"
                                       IsEnabled="{Binding GraphicsChipAvailable}" ToolTipService.ShowOnDisabled="True" ToolTip="{Binding GraphicsChipNote}" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding GraphicsChipNote}" Style="{StaticResource MutedText}" Margin="22,0,0,0" />
+                            <TextBlock Text="{Binding GraphicsChipNote}" Style="{StaticResource MutedText}" Margin="26,0,0,0" />
                         </StackPanel>
                     </Border>
 
@@ -85,19 +96,19 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,14">
+                <Border Style="{StaticResource Panel}" Padding="16" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="Audio and subtitles" Style="{StaticResource Heading}" />
                         <TextBlock Text="Audio tracks" FontWeight="SemiBold" Margin="0,0,0,6" />
                         <RadioButton GroupName="audio" Content="Main track only" IsChecked="{Binding AudioMain}" />
-                        <TextBlock Text="The track marked as default, or the first track if none is marked." Style="{StaticResource MutedText}" Margin="22,0,0,8" />
+                        <TextBlock Text="The track marked as default, or the first track if none is marked." Style="{StaticResource MutedText}" Margin="26,0,0,8" />
                         <RadioButton GroupName="audio" Content="All tracks" IsChecked="{Binding AudioAll}" />
                         <TextBlock Text="Each extra stereo track adds about 1 MB per minute, a 5.1 track about 3 MB. They count towards a size limit."
-                                   Style="{StaticResource MutedText}" Margin="22,0,0,12" />
+                                   Style="{StaticResource MutedText}" Margin="26,0,0,12" />
                         <TextBlock Text="Subtitles" FontWeight="SemiBold" Margin="0,0,0,6" />
                         <RadioButton GroupName="subs" Content="Drop" IsChecked="{Binding SubsDrop}" />
                         <RadioButton GroupName="subs" Content="Keep text subtitles" IsChecked="{Binding SubsKeep}" Margin="0,8,0,0" />
-                        <TextBlock Style="{StaticResource MutedText}" Margin="22,0,0,0"
+                        <TextBlock Style="{StaticResource MutedText}" Margin="26,0,0,0"
                                    Text="SRT, ASS and WebVTT become MP4 text subtitles; ASS styling is lost. Picture subtitles (PGS from Blu-ray, VobSub from DVD) can't be kept in MP4 and are dropped." />
                         <TextBlock Style="{StaticResource MutedText}" Margin="0,10,0,0"
                                    Text="Applies to files that haven't started. A file with its own choice (Tracks button) keeps it." />
@@ -112,7 +123,7 @@
                         <CheckBox Content="Show ATS Encoder in the right-click menu" IsChecked="{Binding MenuEnabled}" />
                         <StackPanel IsEnabled="{Binding MenuEnabled}">
                             <TextBlock Text="Choices in the menu" FontWeight="SemiBold" Margin="0,4,0,8" />
-                            <Border BorderBrush="#E3E6EA" BorderThickness="1" CornerRadius="6" Padding="12,10,12,0" Margin="0,0,0,12">
+                            <Border BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" CornerRadius="4" Padding="12,10,12,0" Margin="0,0,0,12">
                                 <ItemsControl ItemsSource="{Binding MenuChoices}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -127,7 +138,7 @@
                             <CheckBox Content="Show &quot;Open in ATS Encoder&quot;" IsChecked="{Binding Settings.ContextMenu.ShowOpen}" />
                             <TextBlock Text="{Binding MenuExplanation}" TextWrapping="Wrap" Margin="0,0,0,8" />
                         </StackPanel>
-                        <TextBlock Text="Tick at least one choice, or turn the menu off." Foreground="{StaticResource Bad}" FontWeight="SemiBold"
+                        <TextBlock Text="Tick at least one choice, or turn the menu off." Foreground="{DynamicResource Bad}" FontWeight="SemiBold"
                                    Visibility="{Binding MenuInvalid, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8" />
                         <TextBlock Style="{StaticResource MutedText}"
                                    Text="&quot;Open in ATS Encoder&quot; appears only in the submenu. Right-click jobs use Save to from this page. Changes show the next time the menu opens. On Windows 11 the menu is under &quot;Show more options&quot; in this version." />
