@@ -522,6 +522,23 @@ public class BuildAndSettingsTests
         finally { Directory.Delete(dir, true); }
     }
 
+    [Theory]
+    [InlineData("{}", "system")] // settings saved before themes existed
+    [InlineData("{\"theme\":\"dark\"}", "dark")]
+    [InlineData("{\"theme\":\"light\"}", "light")]
+    [InlineData("{\"theme\":\"purple\"}", "system")]
+    [InlineData("{\"theme\":null}", "system")]
+    public void ThemeFallsBackToTheWindowsOne(string json, string expected)
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, json);
+            Assert.Equal(expected, SettingsStore.Load(path).Theme);
+        }
+        finally { File.Delete(path); }
+    }
+
     [Fact]
     public void SettingsRoundTrip()
     {

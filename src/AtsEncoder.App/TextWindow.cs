@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace AtsEncoder.App;
 
@@ -25,10 +24,10 @@ public sealed class TextWindow : Window
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalContentAlignment = VerticalAlignment.Top,
             Padding = new Thickness(10),
-            Background = Brushes.White,
             FontSize = 13.5,
         };
-        var panel = new DockPanel { Margin = new Thickness(18) };
+        box.SetResourceReference(BackgroundProperty, "PanelBg");
+        var panel = new DockPanel { Margin = new Thickness(20, 16, 20, 16) };
         DockPanel.SetDock(close, Dock.Bottom);
         panel.Children.Add(close);
         panel.Children.Add(box);

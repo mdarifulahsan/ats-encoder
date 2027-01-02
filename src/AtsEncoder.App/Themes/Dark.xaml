@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The dark colours. Buttons in the accent colour carry dark text here: white on this teal is too faint to read. ThemeManager swaps Light.xaml and Dark.xaml while the app runs, so both must have
+         the same keys, and everything must use them with DynamicResource. -->
+    <SolidColorBrush x:Key="Accent" Color="#38B29A" />
+    <SolidColorBrush x:Key="AccentHover" Color="#4CC2AA" />
+    <SolidColorBrush x:Key="AccentPressed" Color="#2C9B85" />
+    <SolidColorBrush x:Key="AccentLight" Color="#16332D" />
+    <SolidColorBrush x:Key="OnAccent" Color="#06201B" />
+    <SolidColorBrush x:Key="AccentDisabled" Color="#3A3D40" />
+    <SolidColorBrush x:Key="OnAccentDisabled" Color="#8B9096" />
+    <SolidColorBrush x:Key="WindowBg" Color="#202020" />
+    <SolidColorBrush x:Key="PanelBg" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="PanelBorder" Color="#3D3D3D" />
+    <SolidColorBrush x:Key="SubtleBg" Color="#333333" />
+    <SolidColorBrush x:Key="GridLine" Color="#383838" />
+    <SolidColorBrush x:Key="ControlBg" Color="#353535" />
+    <SolidColorBrush x:Key="ControlBorder" Color="#505050" />
+    <SolidColorBrush x:Key="ControlHover" Color="#3F3F3F" />
+    <SolidColorBrush x:Key="ControlPressed" Color="#2F2F2F" />
+    <SolidColorBrush x:Key="InputBorder" Color="#9AA0A6" />
+    <SolidColorBrush x:Key="RowHover" Color="#323232" />
+    <SolidColorBrush x:Key="HoverOverlay" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="PressedOverlay" Color="#0CFFFFFF" />
+    <SolidColorBrush x:Key="DisabledBg" Color="#2E2E2E" />
+    <SolidColorBrush x:Key="DisabledBorder" Color="#404040" />
+    <SolidColorBrush x:Key="DisabledText" Color="#7F858B" />
+    <SolidColorBrush x:Key="Text" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#C8CDD2" />
+    <SolidColorBrush x:Key="Muted" Color="#A9B0B8" />
+    <SolidColorBrush x:Key="Good" Color="#8BD450" />
+    <SolidColorBrush x:Key="Warn" Color="#F2B84B" />
+    <SolidColorBrush x:Key="Bad" Color="#FF8A80" />
+    <SolidColorBrush x:Key="InfoBg" Color="#3A3122" />
+    <SolidColorBrush x:Key="InfoBorder" Color="#5A4A2B" />
+    <SolidColorBrush x:Key="InfoText" Color="#F3DFB5" />
+    <SolidColorBrush x:Key="TrackBg" Color="#474747" />
+    <SolidColorBrush x:Key="SliderTrack" Color="#6A6F74" />
+    <SolidColorBrush x:Key="ScrollThumb" Color="#707070" />
+    <SolidColorBrush x:Key="ScrollThumbHover" Color="#959595" />
+    <SolidColorBrush x:Key="MenuBg" Color="#2C2C2C" />
+    <SolidColorBrush x:Key="MenuBorder" Color="#484848" />
+    <!-- The square between two scroll bars, in WPF's own template. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#2B2B2B" />
+</ResourceDictionary>

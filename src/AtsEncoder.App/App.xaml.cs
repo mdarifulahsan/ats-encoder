@@ -37,6 +37,7 @@ public partial class App : Application
         bool whatsNew = BuildInfo.ShouldShowWhatsNew(settings.LastRunVersion, BuildInfo.Version);
         settings.LastRunVersion = BuildInfo.Version;
         AppSettings.Current = settings;
+        ThemeManager.Start(settings.Theme);
         AppSettings.Save(applyMenu: true); // writes menu.json and the menu at every start, in case either is missing
 
         var window = new MainWindow(whatsNew);

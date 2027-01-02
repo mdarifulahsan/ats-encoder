@@ -25,6 +25,7 @@ public partial class SettingsWindow : Window
         if (!_vm.CanSave) return;
         AppSettings.Current = _vm.Commit();
         AppSettings.Save(applyMenu: true);
+        ThemeManager.Apply(AppSettings.Current.Theme);
         DialogResult = true;
     }
 
@@ -81,6 +82,11 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     public record QualityChoice(string Key, string Label);
     public IReadOnlyList<QualityChoice> QualityChoices { get; } = Qualities.All
         .Select(q => new QualityChoice(q.Key(), $"{q.DisplayName()} (about {Math.Round(q.TypicalSaving() * 100)}% smaller)")).ToList();
+
+    public record ThemeChoice(string Key, string Label);
+    public IReadOnlyList<ThemeChoice> ThemeChoices { get; } =
+        [new(Settings.ThemeSystem, "System (same as Windows)"), new(Settings.ThemeLight, "Light"), new(Settings.ThemeDark, "Dark")];
+    public string Theme { get => Settings.Theme; set { Settings.Theme = value; Raise(); } }
 
     public string DefaultQuality { get => Settings.DefaultQuality; set { Settings.DefaultQuality = value; Raise(); } }
 

@@ -15,22 +15,22 @@
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="Before" Binding="{Binding Before}" Width="86" />
-            <DataGridTextColumn Header="After" Binding="{Binding After}" Width="86" />
-            <DataGridTextColumn Header="Saved" Binding="{Binding Saved}" Width="120" />
-            <DataGridTextColumn Header="Quality" Binding="{Binding Quality}" Width="160" />
-            <DataGridTextColumn Header="SSIM" Binding="{Binding Ssim}" Width="62" />
-            <DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="70" />
-            <DataGridTemplateColumn Header="Result" Width="150">
+            <DataGridTextColumn Header="Before" Binding="{Binding Before}" Width="84" MinWidth="84" ElementStyle="{StaticResource CellText}" />
+            <DataGridTextColumn Header="After" Binding="{Binding After}" Width="84" MinWidth="84" ElementStyle="{StaticResource CellText}" />
+            <DataGridTextColumn Header="Saved" Binding="{Binding Saved}" Width="126" MinWidth="126" ElementStyle="{StaticResource CellText}" />
+            <DataGridTextColumn Header="Quality" Binding="{Binding Quality}" Width="140" MinWidth="140" ElementStyle="{StaticResource CellText}" />
+            <DataGridTextColumn Header="SSIM" Binding="{Binding Ssim}" Width="62" MinWidth="62" ElementStyle="{StaticResource CellText}" />
+            <DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="96" MinWidth="96" ElementStyle="{StaticResource CellText}" />
+            <DataGridTemplateColumn Header="Result" Width="156" MinWidth="156">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Result.Result}" ToolTip="{Binding Result.Message}" FontWeight="SemiBold">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Kind}" Value="good"><Setter Property="Foreground" Value="{StaticResource Good}" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Kind}" Value="warn"><Setter Property="Foreground" Value="{StaticResource Warn}" /></DataTrigger>
-                                        <DataTrigger Binding="{Binding Kind}" Value="bad"><Setter Property="Foreground" Value="{StaticResource Bad}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="good"><Setter Property="Foreground" Value="{DynamicResource Good}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="warn"><Setter Property="Foreground" Value="{DynamicResource Warn}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="bad"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
